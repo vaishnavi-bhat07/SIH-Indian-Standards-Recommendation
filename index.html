@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StandardsAI — Indian Standards Recommendation Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <div id="authModal" class="modal hidden">
+    <div class="modal-card auth-card">
+      <button class="close" onclick="closeAuth()">×</button>
+      <div class="brand-mark">S</div>
+      <h2 id="authTitle">Welcome back</h2>
+      <p id="authSubtitle">Sign in to your StandardsAI workspace.</p>
+      <form id="authForm">
+        <div id="nameField" class="field hidden">
+          <label>Full name</label><input id="authName" type="text" placeholder="Your name">
+        </div>
+        <div class="field"><label>Email</label><input id="authEmail" type="email" placeholder="you@example.com" required></div>
+        <div class="field"><label>Password</label><input id="authPassword" type="password" placeholder="••••••••" required></div>
+        <button class="btn primary full" type="submit">Continue</button>
+      </form>
+      <p class="auth-switch" id="authSwitch">New here? <a href="#" onclick="toggleAuth(event)">Create an account</a></p>
+    </div>
+  </div>
+
+  <div id="app" class="app">
+    <aside class="sidebar">
+      <div class="logo"><span class="logo-icon">S</span><span>Standards<span class="accent">AI</span></span></div>
+      <div class="sidebar-label">WORKSPACE</div>
+      <nav>
+        <a class="nav-item active" data-page="dashboard" onclick="showPage('dashboard')"><span>⌂</span> Dashboard</a>
+        <a class="nav-item" data-page="requirement" onclick="showPage('requirement')"><span>⌕</span> Requirement Input</a>
+        <a class="nav-item" data-page="search" onclick="showPage('search')"><span>⌕</span> Search Standards</a>
+        <a class="nav-item" data-page="compare" onclick="showPage('compare')"><span>⇄</span> Compare</a>
+        <a class="nav-item" data-page="history" onclick="showPage('history')"><span>◷</span> History</a>
+        <a class="nav-item" data-page="saved" onclick="showPage('saved')"><span>☆</span> Saved Standards</a>
+        <a class="nav-item" data-page="reports" onclick="showPage('reports')"><span>▤</span> Reports</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <a class="nav-item" data-page="profile" onclick="showPage('profile')"><span>◯</span> Profile</a>
+        <div class="user-mini">
+          <div class="avatar">RM</div><div><b id="sideUser">Demo User</b><small id="sideEmail">demo@example.com</small></div>
+        </div>
+        <button class="logout" onclick="logout()">↪ Log out</button>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="mobile-menu" onclick="document.querySelector('.sidebar').classList.toggle('open')">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <b id="crumb">Dashboard</b></div>
+        <div class="top-actions">
+          <button class="icon-btn" onclick="showToast('No new notifications')">♢</button>
+          <button class="profile-pill" onclick="showPage('profile')"><span class="avatar small">RM</span><span id="topUser">Demo User</span>⌄</button>
+        </div>
+      </header>
+
+      <section id="page-dashboard" class="page active">
+        <div class="page-head">
+          <div><p class="eyebrow">AI-POWERED COMPLIANCE</p><h1>Good morning, <span id="helloName">there</span> 👋</h1><p class="muted">Find the right Indian Standards for your procurement requirements.</p></div>
+          <button class="btn primary" onclick="showPage('requirement')">＋ New analysis</button>
+        </div>
+        <div class="hero-search" onclick="showPage('requirement')">
+          <div class="search-symbol">✦</div>
+          <div><b>What are you procuring?</b><span>Describe your requirement and let AI identify applicable standards...</span></div>
+          <span class="kbd">Start →</span>
+        </div>
+        <div class="stats-grid">
+          <div class="stat"><div class="stat-icon blue">⌕</div><div><span>Total searches</span><strong id="statSearches">12</strong><small>↑ 18% this month</small></div></div>
+          <div class="stat"><div class="stat-icon purple">☆</div><div><span>Saved standards</span><strong id="statSaved">4</strong><small>Across 3 categories</small></div></div>
+          <div class="stat"><div class="stat-icon green">✓</div><div><span>Reports generated</span><strong id="statReports">3</strong><small>Ready to download</small></div></div>
+          <div class="stat"><div class="stat-icon orange">!</div><div><span>Standards reviewed</span><strong>28</strong><small>2 need attention</small></div></div>
+        </div>
+        <div class="two-col">
+          <div class="panel"><div class="panel-head"><div><h3>Recent searches</h3><p>Continue where you left off</p></div><button class="text-btn" onclick="showPage('history')">View all →</button></div><div id="recentList"></div></div>
+          <div class="panel"><div class="panel-head"><div><h3>Saved standards</h3><p>Your bookmarked references</p></div><button class="text-btn" onclick="showPage('saved')">View all →</button></div><div id="savedPreview"></div></div>
+        </div>
+        <div class="panel tips"><div class="tip-icon">✦</div><div><b>AI recommendation engine</b><p>StandardsAI analyzes your procurement text, extracts technical specifications and matches them against applicable Indian Standards.</p></div><button class="btn ghost" onclick="showPage('requirement')">Try it now</button></div>
+      </section>
+
+      <section id="page-requirement" class="page">
+        <div class="page-head"><div><p class="eyebrow">REQUIREMENT ANALYSIS</p><h1>Describe your procurement</h1><p class="muted">Enter the requirement in natural language. The AI will extract specifications and recommend applicable standards.</p></div></div>
+        <div class="analysis-layout">
+          <div class="panel input-panel"><div class="panel-title"><span class="step">1</span><div><h3>Procurement requirement</h3><p>Be as specific as possible for better recommendations.</p></div></div>
+            <textarea id="requirementText" placeholder="Example: We need to procure 500 LED street lights for a municipal road project. Each light should be 90W, IP66 rated, with minimum 120 lm/W efficacy and a 5-year warranty..."></textarea>
+            <div class="textarea-foot"><span>AI understands technical specifications, quantities and use cases.</span><span id="charCount">0 / 5000</span></div>
+            <button class="btn primary large full" onclick="runAnalysis()">✦ Find applicable standards</button>
+          </div>
+          <div class="panel process-panel"><div class="panel-title"><span class="step">2</span><div><h3>AI analysis</h3><p>Extraction and matching pipeline</p></div></div>
+            <div id="processIdle" class="process-idle"><div class="ai-orb">✦</div><b>Ready to analyze</b><span>Submit a procurement requirement to begin.</span></div>
+            <div id="processActive" class="process-active hidden">
+              <div class="loader-row"><div class="spinner"></div><div><b id="processTitle">Reading requirement...</b><span id="processSub">Understanding your procurement request</span></div></div>
+              <div class="progress"><i id="progressBar"></i></div>
+              <div class="process-steps"><span id="p1">○ Extract specifications</span><span id="p2">○ Identify product</span><span id="p3">○ Match standards</span><span id="p4">○ Check revisions</span></div>
+            </div>
+          </div>
+        </div>
+        <div id="analysisResults" class="hidden">
+          <div class="result-heading"><div><p class="eyebrow">ANALYSIS COMPLETE</p><h2>AI recommendations</h2></div><button class="btn ghost" onclick="generateReport()">▤ Generate report</button></div>
+          <div class="result-grid">
+            <div class="panel"><div class="panel-head"><div><h3>Detected product</h3><p>Extracted from your requirement</p></div><span class="status green-dot">● High confidence</span></div><div class="detected"><div class="product-icon">▣</div><div><b id="detectedProduct">LED Street Light</b><span>Product category detected by AI</span></div></div><div class="specs" id="specs"></div></div>
+            <div class="panel"><div class="panel-head"><div><h3>Missing requirements</h3><p>Details that could improve matching</p></div><span class="count-badge">2</span></div><div class="missing"><div>⚠ <span><b>Operating temperature</b><small>Consider specifying the expected temperature range.</small></span></div><div>⚠ <span><b>Input voltage range</b><small>Add voltage/frequency requirements if applicable.</small></span></div></div></div>
+          </div>
+          <div class="panel recommendations"><div class="panel-head"><div><h3>Top relevant standards</h3><p>Ranked by semantic and specification match</p></div><span class="status">4 standards found</span></div><div id="recommendationList"></div></div>
+          <div class="two-col"><div class="panel"><div class="panel-head"><div><h3>Outdated standards</h3><p>Revision alerts</p></div></div><div class="alert-card"><span>!</span><div><b>IS 16107:2012</b><small>Superseded by <strong>IS 16107:2023</strong></small></div><button class="text-btn">View latest</button></div></div>
+          <div class="panel"><div class="panel-head"><div><h3>Related standards</h3><p>Cross-referenced standards</p></div></div><div class="related-graph"><span>IS 16107:2023</span><i>↔</i><span>IS 10322</span><i>↔</i><span>IS 302</span></div></div></div>
+        </div>
+      </section>
+
+      <section id="page-search" class="page">
+        <div class="page-head"><div><p class="eyebrow">STANDARDS DATABASE</p><h1>Search Indian Standards</h1><p class="muted">Search by standard number, title, product or keyword.</p></div></div>
+        <div class="search-box panel"><span>⌕</span><input id="standardSearch" oninput="filterStandards()" placeholder="e.g. IS 10322, LED, electrical safety..."><kbd>⌘ K</kbd></div>
+        <div class="filter-row"><button class="filter active">All standards</button><button class="filter">Electrical</button><button class="filter">Construction</button><button class="filter">Mechanical</button><button class="filter">Safety</button></div>
+        <div class="panel"><div class="panel-head"><h3>Standards directory</h3><span class="muted">Showing <b id="resultCount">8</b> results</span></div><div id="standardsTable" class="standards-table"></div></div>
+      </section>
+
+      <section id="page-compare" class="page">
+        <div class="page-head"><div><p class="eyebrow">SIDE-BY-SIDE ANALYSIS</p><h1>Compare standards</h1><p class="muted">Select 2–3 standards to compare scope, requirements and status.</p></div><button class="btn primary" onclick="showToast('Comparison report prepared')">▤ Export comparison</button></div>
+        <div class="panel compare-select"><div class="panel-head"><h3>Select standards</h3><span id="compareCount">0 / 3 selected</span></div><div id="compareChoices"></div></div>
+        <div id="compareResult" class="panel hidden"></div>
+      </section>
+
+      <section id="page-history" class="page">
+        <div class="page-head"><div><p class="eyebrow">ACTIVITY</p><h1>Search history</h1><p class="muted">Your previous procurement analyses.</p></div><button class="btn ghost" onclick="clearHistory()">Clear history</button></div>
+        <div class="panel"><div id="historyList"></div></div>
+      </section>
+
+      <section id="page-saved" class="page">
+        <div class="page-head"><div><p class="eyebrow">BOOKMARKS</p><h1>Saved standards</h1><p class="muted">Quick access to standards you frequently reference.</p></div></div>
+        <div class="saved-grid" id="savedGrid"></div>
+      </section>
+
+      <section id="page-reports" class="page">
+        <div class="page-head"><div><p class="eyebrow">DOCUMENTS</p><h1>Procurement reports</h1><p class="muted">Generated compliance and recommendation reports.</p></div><button class="btn primary" onclick="generateReport()">＋ Generate report</button></div>
+        <div class="panel"><div id="reportsList"></div></div>
+      </section>
+
+      <section id="page-profile" class="page">
+        <div class="page-head"><div><p class="eyebrow">ACCOUNT</p><h1>Your profile</h1><p class="muted">Manage your StandardsAI account.</p></div></div>
+        <div class="profile-layout"><div class="panel profile-card"><div class="big-avatar">RM</div><h2 id="profileName">Demo User</h2><p id="profileEmail">demo@example.com</p><span class="plan">FREE WORKSPACE</span></div><div class="panel"><h3>Account information</h3><div class="profile-fields"><label>Full name<input id="profileNameInput" value="Demo User"></label><label>Email<input id="profileEmailInput" value="demo@example.com"></label><label>Organization<input value="Engineering Team"></label></div><button class="btn primary" onclick="saveProfile()">Save changes</button></div></div>
+      </section>
+    </main>
+  </div>
+  <script src="script.js"></script>
+</body>
+</html>
